@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Mi Tracker"/>
+<meta name="theme-color" content="#C4622D"/>
+<title>Mi Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #F7F5F2;
+    --bg2: #EDEAE5;
+    --bg3: #E3DFD9;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --text2: #6B6560;
+    --text3: #A09890;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --orange: #C4622D;
+    --green: #6B7C5C;
+    --green-bg: #6B7C5C22;
+    --green-tx: #3d5c30;
+    --danger-bg: #FCEBEB;
+    --danger-tx: #A32D2D;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --bg2: #1C1C1A;
+      --bg3: #252522;
+      --card: #1C1C1A;
+      --text: #F0EDE8;
+      --text2: #9A9690;
+      --text3: #5A5650;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --green-bg: #6B7C5C33;
+      --green-tx: #9FC48A;
+      --danger-bg: #2A1010;
+      --danger-tx: #F09595;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+  .app { display: flex; flex-direction: column; height: 100vh; max-width: 480px; margin: 0 auto; }
+
+  .hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 52px 18px 12px;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .hdr-title { font-size: 13px; font-weight: 500; color: var(--text2); letter-spacing: .08em; text-transform: uppercase; }
+  .hdr-date { font-size: 12px; color: var(--text3); }
+
+  .content { flex: 1; overflow-y: auto; padding: 0 16px 16px; -webkit-overflow-scrolling: touch; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .bnav {
+    display: flex;
+    background: var(--card);
+    border-top: 0.5px solid var(--border);
+    flex-shrink: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nb {
+    flex: 1; padding: 10px 2px 12px;
+    background: transparent; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--text3); font-size: 10px; font-weight: 500;
+    letter-spacing: .04em; text-transform: uppercase; font-family: 'Inter', sans-serif;
+  }
+  .nb i { font-size: 22px; }
+  .nb.act { color: var(--orange); }
+
+  /* Score hero */
+  .score-hero { text-align: center; padding: 24px 0 18px; }
+  .score-n { font-family: 'DM Serif Display', serif; font-size: 88px; line-height: 1; color: var(--text); }
+  .score-lbl { font-size: 11px; color: var(--text3); margin-top: 4px; letter-spacing: .1em; text-transform: uppercase; }
+  .score-st { font-size: 13px; margin-top: 8px; font-weight: 500; }
+
+  /* Sections */
+  .sec { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin: 18px 0 7px; }
+
+  /* Cards */
+  .card { background: var(--card); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; }
+
+  /* Rows */
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  .lbl { font-size: 14px; font-weight: 500; color: var(--text); }
+  .sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* Check button */
+  .chk {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1.5px solid var(--border2); background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text3); font-size: 16px; flex-shrink: 0;
+    transition: all .15s;
+  }
+  .chk.done { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* Action buttons grid */
+  .ab-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-bottom: 8px; }
+  .ab { background: var(--card); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 12px; cursor: pointer; text-align: left; transition: opacity .1s; }
+  .ab:active { opacity: .7; }
+  .ab-ic { font-size: 22px; color: var(--orange); margin-bottom: 6px; }
+  .ab-l { font-size: 13px; font-weight: 500; color: var(--text); }
+  .ab-s { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* Pills */
+  .pill { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
+  .p-or { background: #C4622D22; color: #9B3D15; }
+  .p-gn { background: var(--green-bg); color: var(--green-tx); }
+  .p-gy { background: var(--bg2); color: var(--text2); }
+  .p-rd { background: var(--danger-bg); color: var(--danger-tx); }
+
+  /* Cigarro dots */
+  .cig-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border2); background: transparent; cursor: pointer; transition: all .1s; }
+  .dot.smoked { background: var(--orange); border-color: var(--orange); }
+  .dot.cur { border-color: var(--orange); }
+  .pbar { background: var(--bg2); border-radius: 4px; height: 4px; margin-top: 12px; overflow: hidden; }
+  .pfill { height: 100%; background: var(--green); border-radius: 4px; transition: width .3s; }
+
+  /* Exercise items */
+  .ex-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); cursor: pointer; }
+  .ex-item:last-child { border-bottom: none; }
+  .ex-chk { width: 20px; height: 20px; border-radius: 4px; border: 1.5px solid var(--border2); flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: transparent; transition: all .1s; }
+  .ex-chk.done { background: var(--green); border-color: var(--green); color: #fff; }
+  .ex-nm { font-size: 13px; color: var(--text); }
+  .ex-st { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* Score rows */
+  .sr-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .sr-row:last-child { border-bottom: none; }
+  .sr-lbl { font-size: 13px; color: var(--text2); }
+  .pts-y { font-size: 13px; font-weight: 500; color: var(--green); }
+  .pts-n { font-size: 13px; font-weight: 500; color: var(--text3); }
+
+  /* Todos */
+  .todo-it { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 0.5px solid var(--border); }
+  .todo-it:last-child { border-bottom: none; }
+  .todo-tx { flex: 1; font-size: 14px; color: var(--text); line-height: 1.4; }
+  .todo-tx.dn { text-decoration: line-through; color: var(--text3); }
+  .tdel { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; padding: 2px; }
+  .ninput { display: flex; gap: 8px; margin-top: 12px; }
+  .ninput input { flex: 1; font-size: 14px; padding: 10px 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); font-family: 'Inter', sans-serif; outline: none; }
+  .ninput select { font-size: 12px; padding: 10px 8px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); font-family: 'Inter', sans-serif; }
+  .ninput button { padding: 10px 14px; background: var(--orange); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 16px; }
+
+  /* Window slots */
+  .wslot { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .wslot:last-child { border-bottom: none; }
+  .wt { font-size: 13px; font-weight: 500; color: var(--text); min-width: 130px; }
+
+  /* Courses */
+  .crs-it { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 0.5px solid var(--border); }
+  .crs-it:last-child { border-bottom: none; }
+  .crs-nm { font-size: 14px; font-weight: 500; color: var(--text); }
+  .crs-s { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .crs-q { opacity: .4; }
+
+  /* Streak grid */
+  .streak-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-top: 10px; }
+  .sg-lbl { font-size: 10px; text-align: center; color: var(--text3); margin-bottom: 3px; }
+  .sg-cell { height: 30px; border-radius: 4px; background: var(--bg2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--text2); }
+  .sg-done { background: var(--green-bg); color: var(--green-tx); }
+  .sg-miss { background: var(--danger-bg); color: var(--danger-tx); }
+  .sg-today { outline: 1.5px solid var(--orange); }
+
+  /* Config toggles */
+  .cfg-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .cfg-row:last-child { border-bottom: none; }
+  .cfg-time { font-size: 12px; color: var(--text); flex: 1; }
+  .cfg-toggle { width: 40px; height: 24px; border-radius: 12px; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: background .2s; }
+  .cfg-toggle .knob { position: absolute; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+
+  /* Modal overlay */
+  .modal-wrap {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.5); z-index: 100;
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-wrap.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(30px + env(safe-area-inset-bottom));
+    width: 100%; max-width: 480px;
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 16px; }
+  .modal-title { font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+  .modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 16px; line-height: 1.5; }
+
+  /* Modal buttons */
+  .mbtn { width: 100%; padding: 14px; border-radius: var(--radius); border: none; cursor: pointer; font-size: 14px; font-weight: 500; margin-bottom: 8px; font-family: 'Inter', sans-serif; }
+  .mbtn-pr { background: var(--orange); color: #fff; }
+  .mbtn-sc { background: var(--bg2); color: var(--text); }
+  .mbtn-gn { background: var(--green); color: #fff; }
+
+  /* Timer */
+  .timer-big { font-family: 'DM Serif Display', serif; font-size: 60px; text-align: center; color: var(--text); margin: 16px 0; }
+
+  /* Anxiety buttons */
+  .anx-btn { width: 100%; padding: 14px 16px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg2); cursor: pointer; text-align: left; margin-bottom: 8px; font-family: 'Inter', sans-serif; }
+  .anx-t { font-size: 14px; font-weight: 500; color: var(--text); }
+  .anx-s { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+  /* Instruction box */
+  .ins-box { background: var(--bg2); border-radius: var(--radius); padding: 18px; margin: 12px 0; text-align: center; }
+  .ins-big { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--orange); }
+  .ins-tx { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.4; }
+
+  /* MT buttons */
+  .mt-wrap { display: flex; gap: 6px; }
+  .mt-btn { flex: 1; padding: 10px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--bg2); cursor: pointer; font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; color: var(--text); text-align: center; transition: opacity .15s; }
+  .mt-btn.sel-gn { background: var(--green); color: #fff; border-color: var(--green); }
+  .mt-btn.sel-rd { background: var(--danger-bg); color: var(--danger-tx); border-color: var(--danger-tx); }
+
+  /* Legend */
+  .legend { display: flex; gap: 14px; margin-top: 10px; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Empty state */
+  .empty { font-size: 13px; color: var(--text3); padding: 4px 0; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="hdr">
+    <span class="hdr-title" id="scr-title">Hoy</span>
+    <span class="hdr-date" id="hdr-date"></span>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- HOME -->
+    <div class="screen active" id="s-home">
+      <div class="score-hero">
+        <div class="score-n" id="sc-home">0</div>
+        <div class="score-lbl">puntos hoy</div>
+        <div class="score-st" id="sc-st"></div>
+      </div>
+      <div class="sec">Acciones rápidas</div>
+      <div class="ab-grid">
+        <button class="ab" onclick="openM('m-cig')">
+          <div class="ab-ic"><i class="ti ti-flame" aria-hidden="true"></i></div>
+          <div class="ab-l">Fumé un cigarro</div>
+          <div class="ab-s" id="qs-cig">0/15 hoy</div>
+        </button>
+        <button class="ab" onclick="openM('m-ant')">
+          <div class="ab-ic"><i class="ti ti-cookie" aria-hidden="true"></i></div>
+          <div class="ab-l">Antojo de dulce</div>
+          <div class="ab-s" id="qs-ant">protocolo 10 min</div>
+        </button>
+      </div>
+      <div class="ab-grid">
+        <button class="ab" onclick="openM('m-anx')">
+          <div class="ab-ic"><i class="ti ti-run" aria-hidden="true"></i></div>
+          <div class="ab-l">Antojo cigarro</div>
+          <div class="ab-s">fuera de ventana</div>
+        </button>
+        <button class="ab" onclick="goTo('todos')">
+          <div class="ab-ic"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+          <div class="ab-l">+ Pendiente</div>
+          <div class="ab-s" id="qs-td">ver lista</div>
+        </button>
+      </div>
+      <div class="sec">Hoy toca</div>
+      <div class="card" id="ex-today"></div>
+      <div class="sec">Cursos activos</div>
+      <div class="card">
+        <div class="crs-it">
+          <div><div class="crs-nm">Inglés</div><div class="crs-s">20 min diarios</div></div>
+          <button class="chk" id="chk-ing" onclick="tog('ingles')" aria-label="Marcar inglés"><i class="ti ti-check" aria-hidden="true"></i></button>
+        </div>
+        <div class="crs-it">
+          <div><div class="crs-nm">DB</div><div class="crs-s">sesión esta semana</div></div>
+          <button class="chk" id="chk-db" onclick="tog('db')" aria-label="Marcar DB"><i class="ti ti-check" aria-hidden="true"></i></button>
+        </div>
+        <div class="crs-it crs-q">
+          <div><div class="crs-nm">Exercism</div><div class="crs-s">en cola</div></div>
+          <span class="pill p-gy">espera</span>
+        </div>
+        <div class="crs-it crs-q">
+          <div><div class="crs-nm">Oracle IA</div><div class="crs-s">en cola</div></div>
+          <span class="pill p-gy">espera</span>
+        </div>
+      </div>
+      <div class="sec">Racha semanal</div>
+      <div class="card" id="streak-card"></div>
+    </div>
+
+    <!-- CIGARRO -->
+    <div class="screen" id="s-cigarro">
+      <div class="sec" style="margin-top:8px">Ventanas del día</div>
+      <div class="card" id="win-list"></div>
+      <div class="sec">Registro</div>
+      <div class="card">
+        <div class="row">
+          <div><div class="lbl">Cigarros fumados</div><div class="sub">meta: máx 15 hoy</div></div>
+          <span class="pill" id="cig-pill">0/15</span>
+        </div>
+        <div class="cig-dots" id="cig-dots"></div>
+        <div class="pbar"><div class="pfill" id="cig-pf" style="width:0%"></div></div>
+      </div>
+      <div class="sec">No-multitasking</div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:10px">¿Fumaste todos solo?</div>
+        <div class="mt-wrap">
+          <button class="mt-btn" onclick="setMT(true)" id="mt-si">Sí, sin multitasking</button>
+          <button class="mt-btn" onclick="setMT(false)" id="mt-no">No del todo</button>
+        </div>
+      </div>
+      <div class="sec">Configurar ventanas</div>
+      <div class="card" id="cfg-wins"></div>
+    </div>
+
+    <!-- GYM -->
+    <div class="screen" id="s-gym">
+      <div class="sec" style="margin-top:8px">Sesión de hoy</div>
+      <div class="card" id="gym-detail"></div>
+      <div class="sec">Esta semana</div>
+      <div class="card" id="week-sched"></div>
+    </div>
+
+    <!-- SCORE -->
+    <div class="screen" id="s-score">
+      <div class="score-hero">
+        <div class="score-n" id="sc-big">0</div>
+        <div class="score-lbl">puntos totales</div>
+        <div class="score-st" id="sc-big-st"></div>
+      </div>
+      <div class="sec">Desglose</div>
+      <div class="card" id="sc-breakdown"></div>
+      <div class="sec">Últimos 7 días</div>
+      <div class="card" id="hist-card"></div>
+    </div>
+
+    <!-- TODOS -->
+    <div class="screen" id="s-todos">
+      <div class="sec" style="margin-top:8px">Alta prioridad</div>
+      <div class="card" id="td-alta"></div>
+      <div class="sec">Media prioridad</div>
+      <div class="card" id="td-media"></div>
+      <div class="sec">Baja prioridad</div>
+      <div class="card" id="td-baja"></div>
+      <div class="sec">Agregar pendiente</div>
+      <div class="card">
+        <div class="ninput">
+          <input type="text" id="td-inp" placeholder="Descripción..." maxlength="120" onkeydown="if(event.key==='Enter')addTodo()"/>
+          <select id="td-prio">
+            <option value="alta">Alta</option>
+            <option value="media" selected>Media</option>
+            <option value="baja">Baja</option>
+          </select>
+          <button onclick="addTodo()"><i class="ti ti-plus" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <nav class="bnav">
+    <button class="nb act" id="nb-home" onclick="goTo('home')"><i class="ti ti-home" aria-hidden="true"></i>Hoy</button>
+    <button class="nb" id="nb-cigarro" onclick="goTo('cigarro')"><i class="ti ti-flame" aria-hidden="true"></i>Cigarro</button>
+    <button class="nb" id="nb-gym" onclick="goTo('gym')"><i class="ti ti-barbell" aria-hidden="true"></i>Gym</button>
+    <button class="nb" id="nb-score" onclick="goTo('score')"><i class="ti ti-chart-bar" aria-hidden="true"></i>Score</button>
+    <button class="nb" id="nb-todos" onclick="goTo('todos')"><i class="ti ti-list-check" aria-hidden="true"></i>Lista</button>
+  </nav>
+</div>
+
+<!-- MODAL: Cigarro -->
+<div class="modal-wrap" id="m-cig" onclick="if(event.target===this)closeM('m-cig')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Registrar cigarro</div>
+    <p class="modal-sub">¿Lo estás fumando solo, sin hacer otra cosa al mismo tiempo?</p>
+    <button class="mbtn mbtn-pr" onclick="regCig(true)">Sí, lo fumo solo</button>
+    <button class="mbtn mbtn-sc" onclick="regCig(false)">No cumplí la regla</button>
+    <button class="mbtn mbtn-sc" onclick="closeM('m-cig')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: Antojo dulce -->
+<div class="modal-wrap" id="m-ant" onclick="if(event.target===this)closeM('m-ant')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="ant-title">Antojo de dulce</div>
+    <div id="ant-s1">
+      <p class="modal-sub">Activa el protocolo de 10 minutos. Si sigues queriéndolo al terminar, come algo de tu lista aprobada primero.</p>
+      <div class="timer-big" id="ant-timer">10:00</div>
+      <button class="mbtn mbtn-pr" onclick="startAnt()">Iniciar timer</button>
+      <button class="mbtn mbtn-sc" onclick="closeM('m-ant')">Cancelar</button>
+    </div>
+    <div id="ant-s2" style="display:none">
+      <p class="modal-sub">¿Resististe el antojo?</p>
+      <button class="mbtn mbtn-gn" onclick="regAnt(true)">Sí, lo resistí</button>
+      <button class="mbtn mbtn-sc" onclick="regAnt(false)">Comí dulce procesado</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Antojo cigarro fuera de ventana -->
+<div class="modal-wrap" id="m-anx" onclick="if(event.target===this)closeM('m-anx')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Antojo fuera de ventana</div>
+    <p class="modal-sub">¿Qué tan fuerte es la ansiedad?</p>
+    <button class="anx-btn" onclick="showEx('leve')">
+      <div class="anx-t">Leve</div>
+      <div class="anx-s">10 lagartijas</div>
+    </button>
+    <button class="anx-btn" onclick="showEx('fuerte')">
+      <div class="anx-t">Fuerte</div>
+      <div class="anx-s">10 lagartijas + 10 sentadillas</div>
+    </button>
+    <div id="ex-ins" style="display:none">
+      <div class="ins-box">
+        <div class="ins-big" id="ex-ins-t"></div>
+        <div class="ins-tx" id="ex-ins-s"></div>
+      </div>
+      <button class="mbtn mbtn-gn" onclick="regProto()">Listo, lo hice</button>
+    </div>
+    <button class="mbtn mbtn-sc" style="margin-top:4px" onclick="closeM('m-anx')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+const DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MOS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+const GYM = {
+  1: { label:'Pierna / Glúteo', ex:[
+    {n:'Supermán / Supermán unilateral alterno', s:'3×10-12 c/u'},
+    {n:'Prensa / Polea femoral', s:'3×8-10'},
+    {n:'Hack / Caídas nórdicas', s:'3×8-10'},
+    {n:'Abductores / Hip thrust polea baja', s:'3×15-20 / 3×10-15'},
+    {n:'Aductores / Hip thrust banco sin peso', s:'3×15 / 3×20'}
+  ]},
+  4: { label:'Pierna completa + Hombro', ex:[
+    {n:'Supermán / Supermán unilateral alterno', s:'3×10-12 c/u'},
+    {n:'Peso muerto', s:'3×8'},
+    {n:'Sentadilla libre c/barra / Femoral', s:'3×8 / 3×8-10'},
+    {n:'Desplantes / Caídas nórdicas', s:'3×8-10 / 3×10'},
+    {n:'Hip thrust con barra / Abductor', s:'3×8-10 / 3×12'},
+    {n:'Elevación lateral / Lateral diagonal', s:'3×10-12'}
+  ]},
+  6: { label:'Pecho / Espalda / Brazos', ex:[
+    {n:'Press pecho inclinado / horizontal / jaula poleas', s:'3×8'},
+    {n:'Jalón frontal alta / baja / Remo unilateral', s:'3×8'},
+    {n:'Curl bíceps / Curl abierto / Curl cerrado', s:'3×8-10'},
+    {n:'Patada tríceps / Copa inclinado / Fondos', s:'3×10 / 3×8-10 / 3×10-15'}
+  ]}
+};
+
+const DEF_WINS = [
+  '7:00 — Al despertar','8:00 — Mañana temprano','9:30 — Media mañana',
+  '11:00 — Antes de mediodía','12:00 — Mediodía','13:30 — Después de comer',
+  '15:30 — Media tarde','17:00 — Tarde','18:30 — Antes de la noche',
+  '20:00 — Noche','21:00 — Después de cenar','22:00 — Antes de dormir',
+  '22:30 — Extra 1','23:00 — Extra 2','23:30 — Último','10:30 — Media mañana 2'
+];
+
+function dk() { const d=new Date(); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+function sv(k,v) { try{localStorage.setItem('hbt_'+dk()+'_'+k, JSON.stringify(v))}catch(e){} }
+function ld(k,def) { try{const v=localStorage.getItem('hbt_'+dk()+'_'+k); return v!=null?JSON.parse(v):def}catch(e){return def} }
+function svG(k,v) { try{localStorage.setItem('hbt_g_'+k, JSON.stringify(v))}catch(e){} }
+function ldG(k,def) { try{const v=localStorage.getItem('hbt_g_'+k); return v!=null?JSON.parse(v):def}catch(e){return def} }
+
+let S = {
+  cigs: ld('cigs',0),
+  mt: ld('mt',null),
+  ex: ld('ex',null),
+  ingles: ld('ingles',false),
+  db: ld('db',false),
+  ants: ld('ants',[]),
+  protos: ld('protos',0),
+  gymCh: ld('gymCh',{}),
+  winsUsed: ld('winsUsed',[]),
+  todos: ldG('todos',[]),
+  wins: ldG('wins', DEF_WINS.slice(0,10))
+};
+
+let antIv=null, antSec=600;
+const today=new Date(), tday=today.getDay();
+
+function init() {
+  document.getElementById('hdr-date').textContent = `${DAYS[tday]} ${today.getDate()} ${MOS[today.getMonth()]}`;
+  renderExToday(); renderCig(); renderGym(); renderTodos(); renderScore(); renderStreak(); updateQS();
+  document.getElementById('chk-ing').classList.toggle('done', S.ingles);
+  document.getElementById('chk-db').classList.toggle('done', S.db);
+}
+
+function goTo(scr) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));
+  const map={home:'s-home',cigarro:'s-cigarro',gym:'s-gym',score:'s-score',todos:'s-todos'};
+  const labels={home:'Hoy',cigarro:'Cigarro',gym:'Ejercicio',score:'Mi Score',todos:'Pendientes'};
+  const el=document.getElementById(map[scr]);
+  if(el) el.classList.add('active');
+  const nb=document.getElementById('nb-'+scr);
+  if(nb) nb.classList.add('act');
+  document.getElementById('scr-title').textContent = labels[scr]||'Hoy';
+  document.getElementById('content').scrollTop = 0;
+  if(scr==='score'){renderScore();renderHist();}
+  if(scr==='todos') renderTodos();
+  if(scr==='cigarro') renderCig();
+  if(scr==='gym') renderGym();
+  if(scr==='home'){renderStreak();renderExToday();}
+}
+
+function openM(id) { document.getElementById(id).classList.add('open'); }
+function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderExToday() {
+  const c=document.getElementById('ex-today'); const d=tday;
+  let h='';
+  if(d===4) {
+    h=`<div class="row"><div><div class="lbl">GYM + Salsa</div><div class="sub">día doble — ${GYM[4].ex.length} bloques + baile</div></div><button class="chk ${S.ex==='done'?'done':''}" onclick="togEx()" aria-label="Marcar ejercicio"><i class="ti ti-check" aria-hidden="true"></i></button></div>`;
+  } else if(GYM[d]) {
+    h=`<div class="row"><div><div class="lbl">GYM — ${GYM[d].label}</div><div class="sub">${GYM[d].ex.length} bloques de ejercicio</div></div><button class="chk ${S.ex==='done'?'done':''}" onclick="togEx()" aria-label="Marcar ejercicio"><i class="ti ti-check" aria-hidden="true"></i></button></div>`;
+  } else if(d===2||d===3||d===5) {
+    h=`<div class="row"><div><div class="lbl">Calistenia</div><div class="sub">rutina libre</div></div><button class="chk ${S.ex==='done'?'done':''}" onclick="togEx()" aria-label="Marcar ejercicio"><i class="ti ti-check" aria-hidden="true"></i></button></div>`;
+  } else if(d===0) {
+    h=`<div class="row"><div><div class="lbl">Salsa</div><div class="sub">a bailar hoy</div></div><button class="chk ${S.ex==='done'?'done':''}" onclick="togEx()" aria-label="Marcar ejercicio"><i class="ti ti-check" aria-hidden="true"></i></button></div>`;
+  } else {
+    h=`<div class="row"><div class="lbl">Descanso</div><span class="pill p-gy">día libre</span></div>`;
+  }
+  c.innerHTML=h;
+}
+
+function togEx() { S.ex=S.ex==='done'?null:'done'; sv('ex',S.ex); renderExToday(); renderGym(); renderScore(); }
+
+function tog(k) {
+  S[k]=!S[k]; sv(k,S[k]);
+  const ids={ingles:'chk-ing',db:'chk-db'};
+  if(ids[k]) document.getElementById(ids[k]).classList.toggle('done',S[k]);
+  renderScore();
+}
+
+function renderCig() {
+  const dots=document.getElementById('cig-dots');
+  let h='';
+  for(let i=0;i<15;i++){
+    const cls=i<S.cigs?'dot smoked':(i===S.cigs?'dot cur':'dot');
+    h+=`<div class="${cls}" title="Cigarro ${i+1}"></div>`;
+  }
+  dots.innerHTML=h;
+  const pct=Math.round((S.cigs/15)*100);
+  document.getElementById('cig-pf').style.width=pct+'%';
+  const pc=document.getElementById('cig-pill');
+  pc.textContent=S.cigs+'/15';
+  pc.className='pill '+(S.cigs>=15?'p-rd':S.cigs>=10?'p-or':'p-gn');
+
+  const wl=document.getElementById('win-list');
+  let wh='';
+  S.wins.forEach((w,i)=>{
+    const used=S.winsUsed.includes(i);
+    wh+=`<div class="wslot"><div class="wt">${w}</div><span class="pill ${used?'p-gn':'p-gy'}">${used?'fumado':'pendiente'}</span></div>`;
+  });
+  wl.innerHTML=wh;
+
+  if(S.mt!==null){
+    document.getElementById('mt-si').className='mt-btn'+(S.mt?' sel-gn':'');
+    document.getElementById('mt-no').className='mt-btn'+(!S.mt?' sel-rd':'');
+  }
+  renderCfgWins();
+}
+
+function renderCfgWins() {
+  const el=document.getElementById('cfg-wins'); let h='';
+  DEF_WINS.forEach((w,i)=>{
+    const on=S.wins.includes(w);
+    h+=`<div class="cfg-row"><div class="cfg-time">${w}</div><button class="cfg-toggle" style="background:${on?'var(--green)':'var(--bg3)'}" onclick="togWin(${i})" aria-label="toggle"><div class="knob" style="left:${on?'20px':'4px'}"></div></button></div>`;
+  });
+  el.innerHTML=h;
+}
+
+function togWin(i) {
+  const w=DEF_WINS[i]; const idx=S.wins.indexOf(w);
+  if(idx>-1) S.wins.splice(idx,1); else S.wins.push(w);
+  svG('wins',S.wins); renderCig();
+}
+
+function setMT(v) { S.mt=v; sv('mt',v); renderCig(); renderScore(); }
+
+function renderGym() {
+  const c=document.getElementById('gym-detail'); const d=tday;
+  let h='';
+  const showRoutine = (day) => {
+    const r=GYM[day];
+    h+=`<div class="row" style="margin-bottom:10px"><div class="lbl">${r.label}</div><button class="chk ${S.ex==='done'?'done':''}" onclick="togEx()" aria-label="Marcar ejercicio"><i class="ti ti-check" aria-hidden="true"></i></button></div>`;
+    r.ex.forEach((e,i)=>{
+      const dn=S.gymCh[d+'_'+i];
+      h+=`<div class="ex-item" onclick="togGym('${d}_${i}')"><div class="ex-chk ${dn?'done':''}"><i class="ti ti-check" aria-hidden="true"></i></div><div><div class="ex-nm">${e.n}</div><div class="ex-st">${e.s}</div></div></div>`;
+    });
+  };
+  if(d===4){ showRoutine(4); h+=`<div style="margin-top:12px;padding-top:12px;border-top:0.5px solid var(--border)"><div class="lbl">Salsa</div><div class="sub">también hoy en la noche</div></div>`; }
+  else if(GYM[d]){ showRoutine(d); }
+  else if(d===2||d===3||d===5){ h=`<div class="lbl">Calistenia libre</div><div class="sub" style="margin-top:4px">Sin rutina fija — tú decides</div><button class="chk ${S.ex==='done'?'done':''}" onclick="togEx()" aria-label="Marcar" style="margin-top:12px"><i class="ti ti-check" aria-hidden="true"></i></button>`; }
+  else if(d===0){ h=`<div class="lbl">Salsa</div><div class="sub" style="margin-top:4px">¡A bailar!</div><button class="chk ${S.ex==='done'?'done':''}" onclick="togEx()" aria-label="Marcar" style="margin-top:12px"><i class="ti ti-check" aria-hidden="true"></i></button>`; }
+  else{ h=`<div class="lbl">Descanso</div><div class="sub" style="margin-top:4px">Sin sesión hoy</div>`; }
+  c.innerHTML=h;
+
+  const sched=[
+    {d:'Lun',t:'GYM',l:'Pierna/Glúteo',di:1},
+    {d:'Mar',t:'Calistenia',l:'libre',di:2},
+    {d:'Mié',t:'Calistenia',l:'libre',di:3},
+    {d:'Jue',t:'GYM+Salsa',l:'Pierna+Hombro',di:4},
+    {d:'Vie',t:'Calistenia',l:'libre',di:5},
+    {d:'Sáb',t:'GYM',l:'Pecho/Espalda',di:6},
+    {d:'Dom',t:'Salsa',l:'a bailar',di:0},
+  ];
+  const wc=document.getElementById('week-sched'); let wh='';
+  sched.forEach(s=>{
+    const isTd=s.di===tday;
+    const pc=s.t.startsWith('GYM')?'p-or':s.t==='Salsa'?'p-gn':'p-gy';
+    wh+=`<div class="wslot" style="${isTd?'background:var(--bg2);margin:0 -16px;padding:9px 16px;':''}">
+      <div style="font-size:12px;font-weight:500;color:var(--text);min-width:36px">${s.d}${isTd?' ←':''}</div>
+      <span class="pill ${pc}" style="font-size:11px">${s.t}</span>
+      <span style="font-size:11px;color:var(--text3);margin-left:6px">${s.l}</span>
+    </div>`;
+  });
+  wc.innerHTML=wh;
+}
+
+function togGym(key) { S.gymCh[key]=!S.gymCh[key]; sv('gymCh',S.gymCh); renderGym(); }
+
+function calcScore() {
+  let sc=0; const bd=[];
+  if(S.cigs<=15){sc+=25;bd.push({l:'≤15 cigarros hoy',p:25,e:true});}
+  else bd.push({l:'≤15 cigarros hoy',p:25,e:false});
+  if(S.mt===true){sc+=10;bd.push({l:'No-multitasking',p:10,e:true});}
+  else bd.push({l:'No-multitasking',p:10,e:false});
+  const noImp=S.ants.length===0||S.ants.every(a=>a.r);
+  if(noImp){sc+=20;bd.push({l:'Sin dulce de impulso',p:20,e:true});}
+  else bd.push({l:'Sin dulce de impulso',p:20,e:false});
+  const rest=tday===0;
+  if(S.ex==='done'||rest){sc+=20;bd.push({l:'Ejercicio completado',p:20,e:true});}
+  else bd.push({l:'Ejercicio completado',p:20,e:false});
+  if(S.ingles||S.db){sc+=15;bd.push({l:'Sesión Inglés o DB',p:15,e:true});}
+  else bd.push({l:'Sesión Inglés o DB',p:15,e:false});
+  if(S.protos>0){sc+=10;bd.push({l:'Protocolo lagartijas (bonus)',p:10,e:true});}
+  else bd.push({l:'Protocolo lagartijas (bonus)',p:10,e:false});
+  return{sc,bd};
+}
+
+function renderScore() {
+  const{sc,bd}=calcScore();
+  const h=ldG('hist',{}); h[dk()]=sc; svG('hist',h);
+  ['sc-home','sc-big'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=sc;});
+  const st=sc>=80?'Día excelente':sc>=60?'Día sólido':'Día de aprendizaje';
+  ['sc-st','sc-big-st'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=st;});
+  const bk=document.getElementById('sc-breakdown');
+  if(bk){let h='';bd.forEach(b=>{h+=`<div class="sr-row"><span class="sr-lbl">${b.l}</span><span class="${b.e?'pts-y':'pts-n'}">${b.e?'+'+b.p:'—'} pts</span></div>`;});bk.innerHTML=h;}
+}
+
+function renderStreak() {
+  const el=document.getElementById('streak-card'); if(!el)return;
+  const h=ldG('hist',{});
+  const dnames=['L','M','X','J','V','S','D'];
+  const t=new Date(); let lh='<div class="streak-grid">';
+  dnames.forEach(d=>lh+=`<div class="sg-lbl">${d}</div>`);
+  for(let i=6;i>=0;i--){
+    const dd=new Date(t); dd.setDate(dd.getDate()-i);
+    const k=`${dd.getFullYear()}-${dd.getMonth()}-${dd.getDate()}`;
+    const sc=h[k]; const isT=i===0;
+    let cls='sg-cell';
+    if(sc!=null) cls+=sc>=80?' sg-done':' sg-miss';
+    if(isT) cls+=' sg-today';
+    lh+=`<div class="${cls}">${sc!=null?sc:''}</div>`;
+  }
+  lh+='</div><div class="legend">';
+  lh+=`<div class="leg-item"><div class="leg-dot" style="background:var(--green-bg);outline:1px solid var(--green-tx)"></div>≥80 pts</div>`;
+  lh+=`<div class="leg-item"><div class="leg-dot" style="background:var(--danger-bg);outline:1px solid var(--danger-tx)"></div>&lt;80 pts</div>`;
+  lh+=`<div class="leg-item"><div class="leg-dot" style="outline:1.5px solid var(--orange)"></div>hoy</div>`;
+  lh+='</div>';
+  el.innerHTML=lh;
+}
+
+function renderHist() {
+  const el=document.getElementById('hist-card'); if(!el)return;
+  const h=ldG('hist',{}); const t=new Date(); let lh='';
+  for(let i=6;i>=0;i--){
+    const dd=new Date(t); dd.setDate(dd.getDate()-i);
+    const k=`${dd.getFullYear()}-${dd.getMonth()}-${dd.getDate()}`;
+    const sc=h[k];
+    if(sc!=null){
+      const cls=sc>=80?'p-gn':sc>=60?'p-or':'p-rd';
+      lh+=`<div class="wslot"><div class="wt" style="font-size:12px">${DAYS[dd.getDay()]} ${dd.getDate()}</div><span class="pill ${cls}">${sc} pts</span></div>`;
+    }
+  }
+  el.innerHTML=lh||'<div class="empty">Sin historial aún — registra tu primer día</div>';
+}
+
+function renderTodos() {
+  ['alta','media','baja'].forEach(p=>{
+    const el=document.getElementById('td-'+p);
+    const items=S.todos.filter(t=>t.p===p);
+    if(!items.length){el.innerHTML=`<div class="empty">Sin pendientes</div>`;return;}
+    let h='';
+    items.forEach(t=>{
+      const ri=S.todos.indexOf(t);
+      h+=`<div class="todo-it">
+        <button class="chk ${t.done?'done':''}" onclick="togTd(${ri})" aria-label="Marcar" style="width:26px;height:26px;font-size:14px;flex-shrink:0"><i class="ti ti-check" aria-hidden="true"></i></button>
+        <div class="todo-tx ${t.done?'dn':''}">${t.text}</div>
+        <button class="tdel" onclick="delTd(${ri})" aria-label="Eliminar"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>`;
+    });
+    el.innerHTML=h;
+  });
+}
+
+function addTodo() {
+  const tx=document.getElementById('td-inp').value.trim();
+  const pr=document.getElementById('td-prio').value;
+  if(!tx) return;
+  S.todos.push({text:tx,p:pr,done:false,ts:Date.now()});
+  svG('todos',S.todos);
+  document.getElementById('td-inp').value='';
+  renderTodos(); updateQS();
+}
+
+function togTd(i) { S.todos[i].done=!S.todos[i].done; svG('todos',S.todos); renderTodos(); updateQS(); }
+function delTd(i) { S.todos.splice(i,1); svG('todos',S.todos); renderTodos(); updateQS(); }
+
+function updateQS() {
+  document.getElementById('qs-cig').textContent=S.cigs+'/15 hoy';
+  const res=S.ants.filter(a=>a.r).length;
+  document.getElementById('qs-ant').textContent=S.ants.length?res+'/'+S.ants.length+' resistidos':'protocolo 10 min';
+  const alta=S.todos.filter(t=>t.p==='alta'&&!t.done).length;
+  document.getElementById('qs-td').textContent=alta?alta+' urgentes':S.todos.filter(t=>!t.done).length+' pendientes';
+}
+
+function regCig(solo) {
+  if(S.cigs<15){
+    S.cigs++;
+    if(!solo) S.mt=false;
+    const nw=S.winsUsed.length;
+    if(nw<S.wins.length){S.winsUsed.push(nw);sv('winsUsed',S.winsUsed);}
+    sv('cigs',S.cigs); sv('mt',S.mt);
+  }
+  closeM('m-cig'); renderCig(); updateQS(); renderScore();
+}
+
+function startAnt() {
+  antSec=600;
+  const el=document.getElementById('ant-timer');
+  if(antIv) clearInterval(antIv);
+  antIv=setInterval(()=>{
+    antSec--;
+    const m=Math.floor(antSec/60), s=antSec%60;
+    el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    if(antSec<=0){
+      clearInterval(antIv);
+      document.getElementById('ant-s1').style.display='none';
+      document.getElementById('ant-s2').style.display='block';
+      document.getElementById('ant-title').textContent='¿Resististe?';
+    }
+  },1000);
+}
+
+function regAnt(r) {
+  S.ants.push({ts:Date.now(),r}); sv('ants',S.ants);
+  closeM('m-ant');
+  document.getElementById('ant-s1').style.display='block';
+  document.getElementById('ant-s2').style.display='none';
+  document.getElementById('ant-title').textContent='Antojo de dulce';
+  updateQS(); renderScore();
+}
+
+function showEx(lv) {
+  const el=document.getElementById('ex-ins'); el.style.display='block';
+  if(lv==='leve'){
+    document.getElementById('ex-ins-t').textContent='10 lagartijas';
+    document.getElementById('ex-ins-s').textContent='Ansiedad leve — haz las 10 y el antojo pasará solo';
+  } else {
+    document.getElementById('ex-ins-t').textContent='10 + 10';
+    document.getElementById('ex-ins-s').textContent='10 lagartijas y 10 sentadillas — ansiedad fuerte, dale con todo';
+  }
+}
+
+function regProto() {
+  S.protos++; sv('protos',S.protos);
+  closeM('m-anx');
+  document.getElementById('ex-ins').style.display='none';
+  renderScore();
+}
+
+init();
+</script>
+</body>
+</html>
